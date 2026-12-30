@@ -1,0 +1,31 @@
+.form-container {
+    min-height: 100vh;
+    padding: 16px;
+    background: -webkit-linear-gradient(90deg, #3478ff,#d474b1,#ce45a4); /* https://gradients.app/ru/new Chrome 10-25, Safari 5.1-6 */
+    background: linear-gradient(90deg, #3478ff,#d474b1,#ce45a4); /* https://gradients.app/ru/new W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+}
+
+.btn {
+    margin-top: 10px;
+}
+
+.form-card-body {
+    width: 100vw;
+    max-width: 400px;
+}
+
+.alert{
+    margin-top: 20px;
+}
+
+.admin-panel {
+    width: 100vw;
+    max-width: 100vw;
+}
+
+.navbar  {
+    margin-bottom: 16px;
+}
+.panel-btns {
+    margin-bottom: 16px;
+}

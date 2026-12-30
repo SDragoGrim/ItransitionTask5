@@ -9,7 +9,7 @@
     <SpaProxyServerUrl>https://localhost:57727</SpaProxyServerUrl>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(SkipClient)' != 'true'">
     <ProjectReference Include="..\itransitiontask5.client\itransitiontask5.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>

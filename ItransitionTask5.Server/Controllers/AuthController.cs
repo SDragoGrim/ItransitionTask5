@@ -30,11 +30,11 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login([Required] string email, [Required] string password)
+    public async Task<IActionResult> Login(LoginRequest request)
     {
         try
         {
-            var (isExist, user) = await _userService.TryLoginAsync(email, password);
+            var (isExist, user) = await _userService.TryLoginAsync(request.Email, request.Password);
 
             if (!isExist)
             {
@@ -96,7 +96,7 @@ public class AuthController : ControllerBase
                 return new OkObjectResult(isExist);
             }
 
-            return Conflict("Invalid token. Resign in");
+            return Conflict("Invalid token. Sign in again");
         }
         catch (Exception ex)
         {
@@ -126,7 +126,7 @@ public class AuthController : ControllerBase
 
 
             await _userService.AddUser(user);
-            return new OkObjectResult(true);
+            return Ok(new { user.ConfirmToken }); 
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
@@ -147,7 +147,10 @@ public class AuthController : ControllerBase
         try
         {
             _logger.LogInformation($"user with token: {confirmToken}. Confirm try to confirm email");
-            await _userService.ChangeStatus(confirmToken);
+            if (!await _userService.ConfirmEmail(confirmToken))
+            {
+                return BadRequest("Confirmation link is invalid or already used");
+            }
             _logger.LogInformation($"user with token: {confirmToken}. Confirmed");
 
             return new OkObjectResult(true);
@@ -169,10 +172,10 @@ public class AuthController : ControllerBase
                 !isExist 
                 || cacheState.token != request.AdminToken 
                 || cacheState.user == null 
-                || cacheState.user.Status != UserStatus.Active
+                || cacheState.user.Status == UserStatus.Blocked
             )
             {
-                return BadRequest("Has no permission for this action");
+                return Unauthorized("Has no permission for this action");
             }
 
             _logger.LogInformation($"admin: {request.AdminEmail}. Try to change status for users: {string.Join(", ", request.Emails)}");
@@ -195,4 +198,16 @@ public class AuthController : ControllerBase
         }
     }
 
+
+    [HttpGet]
+    public async Task<IActionResult> Users([Required] string email, [Required] string token)
+    {
+        var isExist = _cache.TryGetValue<(string token, User user)>(CacheKeys.GetSessionCacheKey(email), out var cacheState);
+        if (!isExist || cacheState.token != token)
+        {
+            return Unauthorized("Please log in");
+        }
+
+        return Ok(await _userService.GetUsersAsync());
+    }
 }
